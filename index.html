@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#070810" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Boulder Dash" />
+    <title>Cosmic Boulder Dash — classic cave arcade game</title>
+    <meta name="description" content="Cosmic Boulder Dash is a browser game about a cave explorer: collect crystals, move boulders, dodge fireflies, butterflies and amoeba. 16 caves, 5 difficulty levels, original graphics and sound." />
+    <link rel="icon" href="/icons/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <style>
+      html,body{margin:0;padding:0;min-height:100%;background:#070810;color:#e9edf9;font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+      body{overflow:hidden}
+      #app{position:fixed;inset:0;z-index:10}
+      #stage{position:fixed;inset:0;display:block;width:100vw;height:100vh;z-index:1;background:#070810}
+      #ui{position:fixed;inset:0;z-index:30;pointer-events:none}
+      #ui>*{pointer-events:auto}
+      #seo-content{position:relative;z-index:0;max-width:880px;margin:0 auto;padding:48px 28px 80px;line-height:1.65;color:#d3daf0}
+      #narrow{display:none}
+      @media (max-width:768px){body{overflow:auto}#app{display:none!important}#narrow{display:flex}}
+      .hidden{display:none!important}
+    </style>
+    <script>
+      // Pick the language before the UI renders, so no text flashes in the
+      // wrong language: /en/ or /ru/ path segment wins, then the shared
+      // Cosmic Games choice (cosmic-universe-lang, with legacy keys and the
+      // old save's settings.lang as one-time migration sources), then a
+      // supported browser language, else English. The query string never
+      // selects a language. Mirrors src/i18n/index.ts detectLocale.
+      ;(function () {
+        var lang = null;
+        try {
+          var seg = location.pathname.split('/').filter(Boolean).pop();
+          if (seg === 'en' || seg === 'ru') lang = seg;
+          else {
+            var keys = ['cosmic-universe-lang', 'cosmic-games-lang', 'cosmic-boulder-dash.lang'];
+            for (var i = 0; i < keys.length; i++) {
+              var stored = localStorage.getItem(keys[i]);
+              if (stored === 'en' || stored === 'ru') { lang = stored; break; }
+            }
+            if (!lang) {
+              try {
+                var raw = localStorage.getItem('cosmic-boulder-dash-save');
+                if (raw) {
+                  var s = JSON.parse(raw);
+                  if (s && s.settings && (s.settings.lang === 'en' || s.settings.lang === 'ru')) lang = s.settings.lang;
+                }
+              } catch (e) {}
+            }
+            if (!lang) {
+              var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+              for (var j = 0; j < prefs.length; j++) {
+                var p = String(prefs[j] || '').toLowerCase().split('-')[0];
+                if (p === 'en' || p === 'ru') { lang = p; break; }
+              }
+            }
+          }
+          if (lang) document.documentElement.lang = lang;
+        } catch (e) { /* fall through to the English default */ }
+      })();
+    </script>
+    <script>
+      // Capture the install prompt as early as possible. Chrome fires
+      // beforeinstallprompt only once per page load; if it arrives before
+      // the app module runs, nobody is listening and the event is lost.
+      // src/pwa/install.ts adopts the stashed event when it binds.
+      window.__cosmicInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        window.__cosmicInstallPrompt = event;
+      });
+    </script>
+  </head>
+  <body>
+    <!-- Indexable HTML content: visible without JavaScript, sits under the game canvas when the app runs. -->
+    <main id="seo-content">
+      <h1 data-i18n="seo.fallback.title">Cosmic Boulder Dash — classic cave arcade</h1>
+      <p data-i18n="seo.fallback.intro">
+        Cosmic Boulder Dash is a modern visual reconstruction of the classic 1984 cave arcade. You play as the explorer
+        Rockford: dig earth, collect crystals, dodge falling boulders, fireflies and butterflies, calm the amoeba and find
+        the cave exit before time runs out.
+      </p>
+      <h2 data-i18n="seo.fallback.featuresTitle">What is in the game</h2>
+      <ul>
+        <li data-i18n="seo.fallback.feature1">16 original caves from A to P with growing difficulty;</li>
+        <li data-i18n="seo.fallback.feature2">five difficulty levels: Easy, Normal, Hard, Expert and Master;</li>
+        <li data-i18n="seo.fallback.feature3">independent progress on each difficulty: open and completed caves, score, lives and a saved attempt;</li>
+        <li data-i18n="seo.fallback.feature4">classic mechanics: falling and rolling boulders and crystals, firefly and butterfly explosions, amoeba, enchanted wall;</li>
+        <li data-i18n="seo.fallback.feature5">original detailed graphics, smooth animations, particles and synthesized sound effects;</li>
+        <li data-i18n="seo.fallback.feature6">Russian and English interface, settings for sound, controls, zoom and effects quality.</li>
+      </ul>
+      <h2 data-i18n="seo.fallback.howTitle">How to play</h2>
+      <p data-i18n="seo.fallback.howText">
+        Move Rockford with the arrow keys or WASD. Space pauses the game. Collect the required number of crystals and the
+        exit opens, letting you move to the next cave. Boulders and crystals fall when the earth under them is dug out and
+        roll off a rounded support when the side is free. Fireflies and butterflies move only through empty passages and
+        never dig dirt. Falling boulders and crystals destroy them: a firefly explosion leaves empty cells, while a
+        butterfly explosion turns the surrounding cells into crystals. Amoeba grows while there is free space and turns
+        into crystals when it suffocates. An enchanted wall turns fallen boulders into crystals while it is active.
+      </p>
+      <h2 data-i18n="seo.fallback.saveTitle">Saving and settings</h2>
+      <p data-i18n="seo.fallback.saveText">
+        Progress of every difficulty, the unfinished attempt and settings are stored in the browser. The game pauses
+        automatically when the tab is hidden. Settings never change Rockford's speed, physics, enemies, difficulty,
+        timer, lives or score. The game is made for desktop play.
+      </p>
+      <h2 data-i18n="seo.fallback.aboutTitle">About the project</h2>
+      <p data-i18n="seo.fallback.aboutText">
+        The game is inspired by Boulder Dash (First Star Software, 1984). It is an independent project: all graphics,
+        animations, sound and all 16 caves were created specifically for Cosmic Boulder Dash. Original sprites, maps,
+        texts and recordings are not used. The project is not affiliated with the original rights holders.
+      </p>
+      <p><a data-other-lang-link data-i18n="seo.otherLang" href="/ru/">Russian version</a></p>
+    </main>
+
+    <div id="app">
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <header id="hud" class="hud hidden"></header>
+      <div id="ui"></div>
+      <div id="game-notice" class="game-notice" role="status" aria-live="polite"></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div id="fatal-error" class="fatal hidden" role="alert"></div>
+    </div>
+
+    <div id="narrow" role="alert">
+      <div class="narrow-card">
+        <h2 data-i18n="narrow.title">A wider screen is needed</h2>
+        <p data-i18n="narrow.text">Cosmic Boulder Dash is made for desktop play. Please open the page in a window wider than 768 pixels.</p>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="noscript-note" data-i18n="seo.noscript">JavaScript is required to play Cosmic Boulder Dash.</div>
+    </noscript>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
