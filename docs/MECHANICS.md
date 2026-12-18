@@ -122,6 +122,6 @@
 | `src/i18n/` | Словари RU/EN, определение языка, `t()` |
 | `src/app.ts` | Состояние приложения, экраны, модалки, HUD, игровой цикл |
 | `tools/solver.ts`, `tools/validate.ts` | Валидатор и solver/бот, отчёты |
-| `tools/gen_caves.py` | Генератор оригинальных карт |
+| `tools/import_cave_data.mjs` | Генератор `src/data/caves.ts` и `src/data/intermissions.ts` из `cave-data.txt` |
 
 Отладочные хуки `window.__CBD_APP__` (`debugState`, `debugReplay`, `debugPressDirection`) используются только тестами и не отображаются в интерфейсе.

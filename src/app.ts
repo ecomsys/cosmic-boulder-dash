@@ -108,6 +108,8 @@ export class App {
   private saveTickCounter = 0;
 
   private intermissionActive = false;
+  private countdown: number | null = null;
+  private countdownGoPlayed = false;
   private intermissionId: string | null = null;
   private intermissionIndex = -1;
   private intermissionNextCave = 0;
@@ -259,6 +261,42 @@ export class App {
       el.classList.remove('show');
       el.textContent = '';
     }
+  }
+
+  private updateCountdownOverlay(): void {
+    const el = document.getElementById('countdown');
+    if (!el) return;
+    if (this.countdown === null) {
+      el.classList.remove('show', 'go');
+      el.textContent = '';
+      return;
+    }
+    const r = this.countdown;
+    let label = 'GO!';
+    if (r > 2) label = '3';
+    else if (r > 1) label = '2';
+    else if (r > 0) label = '1';
+    else label = 'GO!';
+    if (el.textContent !== label) {
+      el.textContent = label;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+      el.classList.toggle('go', label === 'GO!');
+      if (label === 'GO!' && !this.countdownGoPlayed) {
+        this.countdownGoPlayed = true;
+        sfx.play('ui');
+      }
+    } else {
+      el.classList.add('show');
+    }
+  }
+
+  private hideCountdownOverlay(): void {
+    const el = document.getElementById('countdown');
+    if (!el) return;
+    el.classList.remove('show', 'go');
+    el.textContent = '';
   }
 
   private applySettingsToSystems(): void {
@@ -480,6 +518,9 @@ export class App {
     this.persist();
     this.hideNotice();
     this.sim = null;
+    this.countdown = null;
+    this.countdownGoPlayed = false;
+    this.hideCountdownOverlay();
     this.input.setEnabled(false);
     this.selectedCave = this.prog().currentCave;
     this.renderUI();
@@ -537,7 +578,9 @@ export class App {
     this.saveTickCounter = 0;
     this.lastFrame = performance.now();
     this.input.clear();
-    this.input.setEnabled(true);
+    this.input.setEnabled(false);
+    this.countdown = 3;
+    this.countdownGoPlayed = false;
     this.renderer.resetGameView();
     this.renderHudShell();
     this.updateHudVisibility();
@@ -545,6 +588,7 @@ export class App {
     this.updateHudForce();
     this.lastHudKey = '';
     this.persist();
+    this.updateCountdownOverlay();
   }
 
   private saveAttempt(): void {
@@ -737,7 +781,9 @@ export class App {
     this.saveTickCounter = 0;
     this.lastFrame = performance.now();
     this.input.clear();
-    this.input.setEnabled(true);
+    this.input.setEnabled(false);
+    this.countdown = 3;
+    this.countdownGoPlayed = false;
     this.renderer.resetGameView();
     this.renderHudShell();
     this.updateHudVisibility();
@@ -745,6 +791,7 @@ export class App {
     this.updateHudForce();
     this.lastHudKey = '';
     this.persist();
+    this.updateCountdownOverlay();
   }
 
   private handleLifeLoss(reason: string): void {
@@ -844,7 +891,8 @@ export class App {
     }
     if (this.screen === 'game' && this.sim) {
       const sim = this.sim;
-      const playing = sim.status === 'playing' && !this.paused;
+      const countdownActive = this.countdown !== null;
+      const playing = sim.status === 'playing' && !this.paused && !countdownActive;
       if (playing) {
         this.worldTime += dt;
         this.accumulator += dt * 1000;
@@ -888,6 +936,16 @@ export class App {
               this.startCave(this.caveIndex, true);
             }
           }
+        }
+      }
+      if (this.countdown !== null) {
+        if (!document.hidden && !this.paused) this.countdown -= dt;
+        this.updateCountdownOverlay();
+        if (this.countdown <= -0.5) {
+          this.countdown = null;
+          this.countdownGoPlayed = false;
+          if (this.screen === 'game' && this.sim && this.sim.status === 'playing') this.input.setEnabled(true);
+          this.hideCountdownOverlay();
         }
       }
       this.renderer.drawGame({
@@ -1685,6 +1743,7 @@ export class App {
 
     if (code === 'Space') {
       // Space is the only pause key and never scrolls the page during play
+      if (this.countdown !== null) return;
       if (this.screen === 'game' && this.sim) {
         e.preventDefault();
         if (e.repeat) return;
@@ -1693,7 +1752,7 @@ export class App {
         return;
       }
     }
-    if (this.screen === 'game' && this.sim && !this.modal && !this.paused) {
+    if (this.screen === 'game' && this.sim && !this.modal && !this.paused && this.countdown === null) {
       this.unlockAudio();
       const isGame = this.input.isGameCode(code);
       if (this.input.keyDown(code, e.repeat) || isGame) {
@@ -2218,6 +2277,9 @@ export class App {
       difficulty: this.save.selectedDifficulty,
       caveIndex: this.caveIndex,
       paused: this.paused,
+      countdown: this.countdown,
+      countdownRemaining: this.countdown,
+      countdownActive: this.countdown !== null,
       lives: this.prog().lives,
       score: this.prog().score,
       unlocked: this.prog().unlocked,

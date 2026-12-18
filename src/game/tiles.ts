@@ -34,23 +34,6 @@ export function isDiamond(t: number): boolean {
 export function isEnemy(t: number): boolean {
   return t === T.FIREFLY || t === T.BUTTERFLY;
 }
-/** Tiles a falling boulder or diamond cannot pass through. */
-export function isSolid(t: number): boolean {
-  return (
-    t === T.DIRT ||
-    t === T.WALL ||
-    t === T.STEEL ||
-    t === T.EXIT ||
-    t === T.MAGIC ||
-    t === T.BOULDER ||
-    t === T.BOULDER_FALL ||
-    t === T.DIAMOND ||
-    t === T.DIAMOND_FALL ||
-    t === T.AMOEBA ||
-    t === T.EXPLOSION ||
-    isEnemy(t)
-  );
-}
 
 export const CHAR_TO_TILE: Record<string, number> = {
   ' ': T.EMPTY,

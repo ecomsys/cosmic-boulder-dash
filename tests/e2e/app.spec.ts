@@ -441,7 +441,8 @@ test.describe('menu, difficulty and cave select', () => {
     await page.click('[data-action="menu-diff"][data-d="3"]');
     expect((await state(page)).difficulty).toBe(3);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     let s = await state(page);
     expect(s.difficulty).toBe(3);
     // complete cave A on difficulty 3
@@ -450,8 +451,8 @@ test.describe('menu, difficulty and cave select', () => {
     // wait for the automatic transition to cave B instead of a fixed delay
     await page.waitForFunction(
       () => {
-        const st = (window as unknown as { __CBD_APP__: { debugState(): { caveIndex: number; modal: string | null } } }).__CBD_APP__.debugState();
-        return st.caveIndex === 1 && st.modal === null;
+        const st = (window as unknown as { __CBD_APP__: { debugState(): { caveIndex: number; modal: string | null; countdown: number | null } } }).__CBD_APP__.debugState();
+        return st.caveIndex === 1 && st.modal === null && st.countdown === null;
       },
       undefined,
       { timeout: 8000 }
@@ -483,7 +484,8 @@ test.describe('gameplay, pause and HUD', () => {
     const errors = await collectErrors(page);
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await expect(page.locator('#hud')).toBeVisible();
     await expect(page.locator('#hud-score')).toHaveText('0');
     await expect(page.locator('#hud-diamonds')).toHaveText('0/12');
@@ -508,7 +510,8 @@ test.describe('gameplay, pause and HUD', () => {
   test('camera stays inside the dead zone for small moves and follows Rockford on both axes', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await page.waitForTimeout(250);
     const cam0 = (await state(page)).camera as { x: number; y: number };
     expect(cam0.x).toBeGreaterThanOrEqual(0);
@@ -536,13 +539,13 @@ test.describe('gameplay, pause and HUD', () => {
     expect(cam2.y).toBeGreaterThanOrEqual(0);
     expect(cam2.x).toBeLessThan(layout.cw);
     expect(cam2.y).toBeLessThan(layout.ch);
-    await page.screenshot({ path: 'reports/shots/11-camera-scrolled.png' });
   });
 
   test('Space pauses and resumes; simulation and timer freeze while paused; Escape does not pause', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     // Escape is not a pause key
     await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
@@ -578,7 +581,8 @@ test.describe('gameplay, pause and HUD', () => {
   test('restart from pause requires confirmation and restarts the cave', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await replay(page, 'URRRRRRRRDR');
     const moved = (await state(page)).energy as { px: number };
     await page.keyboard.press('Space');
@@ -600,7 +604,8 @@ test.describe('gameplay, pause and HUD', () => {
   test('focus loss (hidden tab) pauses the game automatically and stays paused', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await page.waitForTimeout(250);
     await page.evaluate(() => {
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
@@ -634,7 +639,8 @@ test.describe('gameplay, pause and HUD', () => {
     );
     await page.click('[data-action="menu-continue"]');
     await page.click('[data-action="attempt-resume"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await page.waitForTimeout(200);
     const res = await page.evaluate(() => {
       const app = (window as unknown as {
@@ -677,7 +683,8 @@ test.describe('gameplay, pause and HUD', () => {
     );
     await page.click('[data-action="menu-continue"]');
     await page.click('[data-action="attempt-resume"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     const samples = await page.evaluate(async () => {
       const app = (window as unknown as { __CBD_APP__: { debugState(): Record<string, unknown> } }).__CBD_APP__;
       const out: Array<Array<{ kind: string; alpha: number; x: number; y: number; fromX: number; fromY: number; toX: number; toY: number; tile: number }>> = [];
@@ -717,7 +724,8 @@ test.describe('gameplay, pause and HUD', () => {
     const errors = await collectErrors(page);
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     // Original cave A d1: this verified prefix collects the 12th diamond and opens the exit.
     const OPEN_EXIT_A = 'URRRRRRRRRDRRRRRRRDDRDRRURUURURRRRLLLLLLDDDRUUURRRDDDRRDDRRRDDDLRRDDRRRDDLLLLLLUULUULULLLLDDDDLLLULULLLLLLUULLLLLDLLLLLDDLLDDR';
     const status = await replay(page, OPEN_EXIT_A);
@@ -770,7 +778,8 @@ test.describe('gameplay, pause and HUD', () => {
     const errors = await collectErrors(page);
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     const status = await replay(page, solution('A', 1));
     expect(status).toBe('won');
     await page.waitForTimeout(200);
@@ -782,7 +791,7 @@ test.describe('gameplay, pause and HUD', () => {
     const banked = s.score as number;
     expect(banked).toBeGreaterThan(0);
     // automatic transition to cave B
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { caveIndex: number; modal: string | null } } }).__CBD_APP__.debugState().caveIndex === 1, undefined, { timeout: 8000 });
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { caveIndex: number; countdown: number | null } } }).__CBD_APP__.debugState().caveIndex === 1 && (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null, undefined, { timeout: 12000 });
     s = await state(page);
     expect(s.modal).toBeNull();
     expect(s.caveIndex).toBe(1);
@@ -801,7 +810,8 @@ test.describe('gameplay, pause and HUD', () => {
       p.currentCave = 4; // cave E with fireflies
     });
     await page.click('[data-action="menu-continue"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     expect((await state(page)).caveIndex).toBe(4);
     // first life
     expect(await replay(page, CAVE_E_DEATH)).toBe('dead');
@@ -809,10 +819,10 @@ test.describe('gameplay, pause and HUD', () => {
     let s = await state(page);
     expect(s.modal).toBe('lifeLost');
     expect(s.lives).toBe(2);
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { modal: string | null; simStatus: string } } }).__CBD_APP__.debugState().modal === null && (window as unknown as { __CBD_APP__: { debugState(): { simStatus: string } } }).__CBD_APP__.debugState().simStatus === 'playing', undefined, { timeout: 6000 });
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { modal: string | null; simStatus: string; countdown: number | null } } }).__CBD_APP__.debugState().modal === null && (window as unknown as { __CBD_APP__: { debugState(): { simStatus: string } } }).__CBD_APP__.debugState().simStatus === 'playing' && (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null, undefined, { timeout: 8000 });
     // second life
     expect(await replay(page, CAVE_E_DEATH)).toBe('dead');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { modal: string | null; simStatus: string } } }).__CBD_APP__.debugState().modal === null && (window as unknown as { __CBD_APP__: { debugState(): { simStatus: string } } }).__CBD_APP__.debugState().simStatus === 'playing', undefined, { timeout: 6000 });
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { modal: string | null; simStatus: string; countdown: number | null } } }).__CBD_APP__.debugState().modal === null && (window as unknown as { __CBD_APP__: { debugState(): { simStatus: string } } }).__CBD_APP__.debugState().simStatus === 'playing' && (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null, undefined, { timeout: 8000 });
     s = await state(page);
     expect(s.lives).toBe(1);
     // third life → game over
@@ -823,7 +833,7 @@ test.describe('gameplay, pause and HUD', () => {
     expect(s.lives).toBe(0);
     await expect(page.locator('.modal-title')).toContainText('Игра окончена');
     await page.click('[data-action="gameover-retry"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { simStatus: string } } }).__CBD_APP__.debugState().simStatus === 'playing');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { simStatus: string; countdown: number | null } } }).__CBD_APP__.debugState().simStatus === 'playing' && (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     s = await state(page);
     expect(s.lives).toBe(3);
     expect(s.caveIndex).toBe(4);
@@ -835,7 +845,8 @@ test.describe('saves, settings, fullscreen and language', () => {
   test('pause + main menu saves the attempt; reload offers Continue and restores the exact position', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await replay(page, 'RRRRD');
     await page.keyboard.press('Space');
     await page.waitForSelector('[data-action="pause-menu"]');
@@ -860,7 +871,8 @@ test.describe('saves, settings, fullscreen and language', () => {
     await expect(page.locator('[data-action="attempt-resume"]')).toHaveText('Продолжить игру');
     await expect(page.locator('[data-action="attempt-restart"]')).toHaveText('Начать пещеру заново');
     await page.click('[data-action="attempt-resume"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     const after = await state(page);
     expect(after.energy).toEqual(before.energy);
     // a few real-time ticks may pass between Continue and this assertion, so check
@@ -939,7 +951,8 @@ test.describe('saves, settings, fullscreen and language', () => {
   test('language switch changes URL and texts without reload and keeps the game running', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await page.evaluate(() => {
       (window as unknown as { __marker: number }).__marker = 42;
     });
@@ -973,7 +986,8 @@ test.describe('saves, settings, fullscreen and language', () => {
     await page.reload({ waitUntil: 'networkidle' });
     await expect(page.locator('[data-action="first-run-ok"]')).toBeVisible();
     await page.click('[data-action="first-run-ok"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
   });
 
@@ -990,7 +1004,8 @@ test.describe('saves, settings, fullscreen and language', () => {
   test('fullscreen toggle is reflected in the UI (expanded vs compact square icon)', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     const btn = page.locator('#btn-fs');
     await expect(btn).toHaveAttribute('aria-label', /Полноэкранный|Выйти/);
     const fs0 = await page.evaluate(() => !!document.fullscreenElement);
@@ -1010,7 +1025,8 @@ test.describe('saves, settings, fullscreen and language', () => {
   test('narrow viewport (<=768 px) shows the desktop-only message; 769 px runs the game', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await page.setViewportSize({ width: 768, height: 800 });
     await page.waitForTimeout(250);
     await expect(page.locator('#narrow')).toBeVisible();
@@ -1039,7 +1055,8 @@ test.describe('campaign completion', () => {
     }, P_EXIT_SIM);
     await page.click('[data-action="menu-continue"]');
     await page.click('[data-action="attempt-resume"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     expect((await state(page)).caveIndex).toBe(15);
     const status = await replay(page, 'R');
     expect(status).toBe('won');
@@ -1090,7 +1107,8 @@ test.describe('keyboard navigation', () => {
   test('arrows and Enter work in pause, confirm and attempt modals', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await page.keyboard.press('Space');
     await page.waitForSelector('[data-action="pause-resume"]');
     await expect(page.locator('[data-action="pause-resume"]')).toBeFocused();
@@ -1125,7 +1143,8 @@ test.describe('keyboard navigation', () => {
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('[data-action="attempt-resume"]')).toBeFocused();
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
   });
 
   test('settings modal responds to arrow keys, Enter and Space', async ({ page }) => {
@@ -1179,7 +1198,8 @@ test.describe('keyboard navigation', () => {
       p.lives = 1;
     });
     await page.click('[data-action="menu-continue"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     expect(await replay(page, CAVE_E_DEATH)).toBe('dead');
     await page.waitForSelector('[data-action="gameover-retry"]');
     await expect(page.locator('[data-action="gameover-retry"]')).toBeFocused();
@@ -1188,7 +1208,7 @@ test.describe('keyboard navigation', () => {
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('[data-action="gameover-retry"]')).toBeFocused();
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { simStatus: string } } }).__CBD_APP__.debugState().simStatus === 'playing');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { simStatus: string; countdown: number | null } } }).__CBD_APP__.debugState().simStatus === 'playing' && (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     const s = await state(page);
     expect(s.modal).toBeNull();
     expect(s.lives).toBe(3);
@@ -1197,7 +1217,8 @@ test.describe('keyboard navigation', () => {
   test('Space confirms the focused pause button and resumes the game', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await page.keyboard.press('Space');
     await page.waitForSelector('[data-action="pause-resume"]');
     await page.waitForTimeout(200);
@@ -1216,7 +1237,8 @@ test.describe('keyboard navigation', () => {
   test('Space pauses during active play and does not activate menu items', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     // blur focus to body; Space must still pause (window handler), no caret crash
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur?.());
     await page.keyboard.press('Space');
@@ -1229,7 +1251,8 @@ test.describe('keyboard navigation', () => {
   test('attempt modal places two buttons on the first row and Continue on the second', async ({ page }) => {
     await firstVisitToMenu(page);
     await page.click('[data-action="menu-new"]');
-    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game');
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { screen: string } } }).__CBD_APP__.debugState().screen === 'game')
+    await page.waitForFunction(() => (window as unknown as { __CBD_APP__: { debugState(): { countdown: number | null } } }).__CBD_APP__.debugState().countdown === null);
     await page.waitForTimeout(200);
     await page.evaluate(() => {
       // move a bit so attempt is non-trivial, then exit to menu to create an attempt

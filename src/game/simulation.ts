@@ -2,7 +2,7 @@
 // Logic only: no DOM, no rendering, no audio.
 // One step = one logic tick (TICK_MS). Rendering is fully decoupled.
 
-import { T, DIR, DX, DY, isBoulder, isDiamond, isEnemy, isSolid, type Dir } from './tiles';
+import { T, DIR, DX, DY, isBoulder, isDiamond, isEnemy, type Dir } from './tiles';
 
 // Base logic tick at difficulty 1. Higher difficulties use the original C64
 // row-delay table (12/6/3/1/0) and therefore run slightly faster.
@@ -1035,5 +1035,5 @@ export function deserializeSim(data: unknown): GameState | null {
   }
 }
 
-export { T, DIR, DX, DY, isBoulder, isDiamond, isEnemy, isSolid };
+export { T, DIR, DX, DY, isBoulder, isDiamond, isEnemy };
 export type { Dir };
